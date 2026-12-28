@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I-80 Message Boards</title>
+<link rel="icon" type="image/webp" href="i80-shield.webp">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  font-family: Arial, sans-serif;
+  background: #050505;
+  color: #ddd;
+  margin: 0;
+  padding: 28px 20px 20px;
+}
+
+.directions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 25px;
+  max-width: 1400px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+.directions section {
+  min-width: 0;
+}
+
+.route-header {
+  max-width: 1400px;
+  margin: 0 auto 24px;
+  padding: 0 8px;
+  text-align: left;
+  line-height: 1;
+}
+
+.shield-frame {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  border: 1px solid #666;
+  padding: 8px;
+}
+
+.interstate-shield {
+  display: inline-block;
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  vertical-align: top;
+}
+
+h2 {
+  font-size: 17px;
+  font-weight: 600;
+  color: #ddd;
+  border-bottom: 1px solid #292929;
+  padding-bottom: 12px;
+  margin: 0 0 18px;
+}
+
+.sign {
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 19px;
+}
+
+.camera-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  min-height: 24px;
+}
+
+.location {
+  font-size: 13px;
+  font-weight: 600;
+  color: #aaa;
+  min-width: 0;
+}
+
+.board-frame {
+  width: 100%;
+  background: #080a09;
+  border: 4px solid #292b29;
+  padding: 8px;
+  aspect-ratio: 2 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.board-frame + .board-frame {
+  margin-top: 8px;
+}
+
+.led-board {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* NO MESSAGE BOARD */
+
+.blank-frame {
+  background: #000;
+  aspect-ratio: auto;
+  height: 69px;
+  padding: 6px 8px;
+}
+
+.blank-board {
+  display: inline-block;
+  padding: 7px 12px;
+  color: #d0d0d0;
+  background: rgba(65, 65, 65, 0.88);
+  border: 1px solid rgba(210, 210, 210, 0.35);
+  border-radius: 4px;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: normal;
+  text-align: center;
+}
+
+.error {
+  color: #d88b75;
+  font-size: 12px;
+}
+
+/* MOBILE LAYOUT */
+
+@media(max-width: 700px) {
+  body {
+    padding: 8px 14px 12px;
+  }
+
+  .route-header {
+    padding: 14px 8px 0;
+    margin-bottom: 18px;
+  }
+
+  .shield-frame {
+    border-width: 1px;
+    padding: 6px;
+  }
+
+  .interstate-shield {
+    display: block;
+    width: 40px;
+    height: 40px;
+  }
+
+  .directions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+    row-gap: 0;
+  }
+
+  .directions section {
+    min-width: 0;
+  }
+
+  h2 {
+    font-size: 14px;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    white-space: nowrap;
+  }
+
+  .sign {
+    margin-bottom: 10px;
+  }
+
+  .location {
+    font-size: 11px;
+  }
+
+  .camera-heading {
+    gap: 4px;
+    margin-bottom: 6px;
+    min-height: 22px;
+  }
+
+  .board-frame {
+    border-width: 3px;
+    padding: 4px;
+  }
+
+  .board-frame + .board-frame {
+    margin-top: 6px;
+  }
+
+  .blank-frame {
+    height: 62px;
+    padding: 5px 6px;
+  }
+
+  .blank-board {
+    padding: 6px 9px;
+    font-size: 10px;
+  }
+
+  .error {
+    font-size: 10px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header class="route-header" aria-label="Interstate 80">
+  <div class="shield-frame">
+    <img
+      class="interstate-shield"
+      src="i80-shield.webp"
+      alt="Interstate 80 highway shield"
+    >
+  </div>
+</header>
+
+<div class="directions">
+  <section>
+    <h2>Westbound</h2>
+    <div id="west"></div>
+  </section>
+
+  <section>
+    <h2>Eastbound</h2>
+    <div id="east"></div>
+  </section>
+</div>
+
+<script>
+
+const API =
+  "https://cwwp2.dot.ca.gov/data/d3/cms/cmsStatusD03.json";
+
+
+// ==========================================
+// DOT MATRIX FONT
+// ==========================================
+
+const FONT = {
+A:["01110","10001","10001","11111","10001","10001","10001"],
+B:["11110","10001","10001","11110","10001","10001","11110"],
+C:["01111","10000","10000","10000","10000","10000","01111"],
+D:["11110","10001","10001","10001","10001","10001","11110"],
+E:["11111","10000","10000","11110","10000","10000","11111"],
+F:["11111","10000","10000","11110","10000","10000","10000"],
+G:["01111","10000","10000","10111","10001","10001","01111"],
+H:["10001","10001","10001","11111","10001","10001","10001"],
+I:["11111","00100","00100","00100","00100","00100","11111"],
+J:["00111","00010","00010","00010","10010","10010","01100"],
+K:["10001","10010","10100","11000","10100","10010","10001"],
+L:["10000","10000","10000","10000","10000","10000","11111"],
+M:["10001","11011","10101","10101","10001","10001","10001"],
+N:["10001","11001","10101","10011","10001","10001","10001"],
+O:["01110","10001","10001","10001","10001","10001","01110"],
+P:["11110","10001","10001","11110","10000","10000","10000"],
+Q:["01110","10001","10001","10001","10101","10010","01101"],
+R:["11110","10001","10001","11110","10100","10010","10001"],
+S:["01111","10000","10000","01110","00001","00001","11110"],
+T:["11111","00100","00100","00100","00100","00100","00100"],
+U:["10001","10001","10001","10001","10001","10001","01110"],
+V:["10001","10001","10001","10001","10001","01010","00100"],
+W:["10001","10001","10001","10101","10101","10101","01010"],
+X:["10001","10001","01010","00100","01010","10001","10001"],
+Y:["10001","10001","01010","00100","00100","00100","00100"],
+Z:["11111","00001","00010","00100","01000","10000","11111"],
+
+0:["01110","10001","10011","10101","11001","10001","01110"],
+1:["00100","01100","00100","00100","00100","00100","01110"],
+2:["01110","10001","00001","00010","00100","01000","11111"],
+3:["11110","00001","00001","01110","00001","00001","11110"],
+4:["00010","00110","01010","10010","11111","00010","00010"],
+5:["11111","10000","10000","11110","00001","00001","11110"],
+6:["01110","10000","10000","11110","10001","10001","01110"],
+7:["11111","00001","00010","00100","01000","01000","01000"],
+8:["01110","10001","10001","01110","10001","10001","01110"],
+9:["01110","10001","10001","01111","00001","00001","01110"],
+
+"-":["00000","00000","00000","11111","00000","00000","00000"],
+".":["00000","00000","00000","00000","00000","00110","00110"],
+":":["00000","00110","00110","00000","00110","00110","00000"],
+"/":["00001","00010","00010","00100","01000","01000","10000"],
+"'":["00100","00100","00000","00000","00000","00000","00000"],
+"!":["00100","00100","00100","00100","00100","00000","00100"],
+"?":["01110","10001","00001","00010","00100","00000","00100"],
+"+":["00000","00100","00100","11111","00100","00100","00000"],
+"&":["01100","10010","10100","01000","10101","10010","01101"]
+};
+
+const EMPTY = [
+"00000","00000","00000","00000",
+"00000","00000","00000"
+];
+
+
+// ==========================================
+// DRAW LED MESSAGE BOARD
+// ==========================================
+
+function drawLedBoard(canvas, lines) {
+
+  const COLUMNS = 96;
+  const ROWS = 48;
+  const PITCH = 6;
+
+  const width = COLUMNS * PITCH;
+  const height = ROWS * PITCH;
+
+  canvas.width = width;
+  canvas.height = height;
+
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#080a09";
+  ctx.fillRect(0, 0, width, height);
+
+  // Unlit LED bulbs
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLUMNS; x++) {
+      ctx.beginPath();
+      ctx.arc(
+        x * PITCH + PITCH / 2,
+        y * PITCH + PITCH / 2,
+        2,
+        0,
+        Math.PI * 2
+      );
+
+      ctx.fillStyle = "#211d12";
+      ctx.fill();
+    }
+  }
+
+  const displayLines = lines.slice(0, 3);
+
+  const CHAR_WIDTH = 5;
+  const CHAR_HEIGHT = 7;
+  const CHAR_GAP = 1;
+  const SPACE_WIDTH = 4;
+
+  function measureLine(line) {
+    let total = 0;
+
+    for (const char of line) {
+      total += char === " "
+        ? SPACE_WIDTH
+        : CHAR_WIDTH + CHAR_GAP;
+    }
+
+    if (line.length && line[line.length - 1] !== " ") {
+      total -= CHAR_GAP;
+    }
+
+    return total;
+  }
+
+  const LINE_HEIGHT = 7;
+  const LINE_GAP = 6;
+
+  const totalHeight =
+    displayLines.length * LINE_HEIGHT +
+    Math.max(0, displayLines.length - 1) * LINE_GAP;
+
+  const startY = Math.floor((ROWS - totalHeight) / 2);
+
+  displayLines.forEach((line, lineIndex) => {
+
+    const text = line.toUpperCase();
+    const lineWidth = measureLine(text);
+
+    let cursorX = Math.floor((COLUMNS - lineWidth) / 2);
+
+    const cursorY =
+      startY + lineIndex * (LINE_HEIGHT + LINE_GAP);
+
+    for (const char of text) {
+
+      if (char === " ") {
+        cursorX += SPACE_WIDTH;
+        continue;
+      }
+
+      const glyph = FONT[char] || EMPTY;
+
+      for (let row = 0; row < CHAR_HEIGHT; row++) {
+        for (let col = 0; col < CHAR_WIDTH; col++) {
+
+          if (glyph[row][col] !== "1") continue;
+
+          const ledX = cursorX + col;
+          const ledY = cursorY + row;
+
+          if (
+            ledX < 0 || ledX >= COLUMNS ||
+            ledY < 0 || ledY >= ROWS
+          ) continue;
+
+          const px = ledX * PITCH + PITCH / 2;
+          const py = ledY * PITCH + PITCH / 2;
+
+          ctx.beginPath();
+          ctx.arc(px, py, 2, 0, Math.PI * 2);
+
+          ctx.fillStyle = "#ffb52b";
+          ctx.shadowColor = "#ff9d16";
+          ctx.shadowBlur = 3;
+
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+      }
+
+      cursorX += CHAR_WIDTH + CHAR_GAP;
+    }
+  });
+}
+
+
+// ==========================================
+// EXTRACT SEPARATE MESSAGE PHASES
+// Each phase gets its own message board.
+// ==========================================
+
+function getMessagePages(message) {
+
+  const pages = [];
+
+  if (!message) return pages;
+
+  for (let phaseNumber = 1; phaseNumber <= 2; phaseNumber++) {
+
+    const phase = message["phase" + phaseNumber];
+
+    if (!phase) continue;
+
+    const lines = [];
+
+    for (let i = 1; i <= 3; i++) {
+
+      const value = phase[
+        `phase${phaseNumber}Line${i}`
+      ];
+
+      if (typeof value === "string" && value.trim()) {
+        lines.push(value.trim().toUpperCase());
+      }
+    }
+
+    if (lines.length) {
+      pages.push(lines);
+    }
+  }
+
+  return pages;
+}
+
+
+// ==========================================
+// CLEAN LOCATION TEXT
+// ==========================================
+
+function cleanLocationPart(value) {
+
+  return String(value || "")
+    .trim()
+    .replace(/^\s*\d+\s*[-–]\s*/, "")
+    .replace(/^VM\d+\s*\/?\s*/i, "")
+    .replace(/\bVM\d+\b/gi, "")
+    .replace(/\bHAR\s*AM\d+\b/gi, "")
+    .replace(/\s*\([^)]*VMS[^)]*\)/gi, "")
+    .replace(/\s*\((EB|WB|NB|SB)\)/gi, "")
+    .replace(/\s*\/\s*(EB|WB|NB|SB)\s*/gi, " ")
+    .replace(/\b(EASTBOUND|WESTBOUND|NORTHBOUND|SOUTHBOUND)\b/gi, "")
+    .replace(/_/g, " ")
+    .replace(/\s+/g, " ")
+    .replace(/^[\s\-–,]+|[\s\-–,]+$/g, "")
+    .trim();
+}
+
+
+// ==========================================
+// EXACT CALTRANS SIGN NAMES AND DISPLAY LABELS
+// ==========================================
+
+const SIGN_LABELS = {
+  west: [
+    ["033 - Prosser Village Rd", "Ag Check"],
+    ["004 - Truckee", "Bug Check"],
+    ["013 - Vista Point", "DLI"],
+    ["EMS - VM004 / Kingvale HAR AM1610 - Soda Springs / WB (Skyline VMS)", "Soda Springs"],
+    ["027 - Kingvale", "Kingvale"],
+    ["038 - Cisco Grove", "Cisco Grove"],
+    ["037 - Eagle Lakes Rd", "Eagle Lakes Rd"],
+    ["031 - E.O. Blue Canyon", "Brake Check 1"],
+    ["032 - W.O. Blue Canyon", "Brake Check 2"],
+    ["EMS - VM006 / Gold Run HAR AM1670 - Dutch Flat / WB (Skyline VMS)", "Dutch Flat"],
+    ["029 - Gold Run (WB)", "Gold Run"],
+    ["051 - Rocklin Rd", "Rocklin Rd"],
+    ["014 - Madison Ave (WB)", "Madison Ave"],
+    ["041 - Truxel Rd", "Truxel Rd"]
+  ],
+  east: [
+    ["EMS - VM007 / High Winds , Fog- Reed Ave (Skyline VMS)", "Ikea"],
+    ["040 - Bryte Bend", "El Camino Ave"],
+    ["017 - Madison Ave (EB)", "Madison Ave"],
+    ["003 - Gilardi Rd", "Penryn"],
+    ["006 - Bell Rd", "Bell Rd"],
+    ["028 - Gold Run (EB)", "Gold Run"],
+    ["165 - Crystal_Springs_PLA80_EB", "Crystal Springs"],
+    ["011 - Rainbow", "Rainbow Rd"],
+    ["EMS - VM005 / Donner Sum HAR AM1610 - Soda Springs / EB (Skyline VMS)", "Soda Springs"],
+    ["048 - Castle Peak Rd", "Donner Summit"],
+    ["EMS - VM003 / Truckee HAR AM1610 - Donner_Pass_Rd_JWO / EB (Daktronics VMS)", "Bug Check 1"],
+    ["034 - Donner Park", "Bug Check 2"]
+  ]
+};
+
+function getRawName(location) {
+  return String(location?.locationName || "").trim().toLowerCase();
+}
+
+function getCustomLabel(location, direction) {
+  const raw = getRawName(location);
+  const mappings = SIGN_LABELS[direction] || [];
+
+  const match = mappings.find(([source]) =>
+    raw === source.toLowerCase() || raw.includes(source.toLowerCase())
+  );
+
+  return match ? match[1] : null;
+}
+
+function getSortOrder(location, direction) {
+  const raw = getRawName(location);
+  const mappings = SIGN_LABELS[direction] || [];
+
+  return mappings.findIndex(([source]) =>
+    raw === source.toLowerCase() || raw.includes(source.toLowerCase())
+  );
+}
+
+
+// ==========================================
+// GENERAL SIGN NAMING
+// ==========================================
+
+function cleanName(location, direction) {
+
+  const custom = getCustomLabel(location, direction);
+  if (custom) return custom;
+
+  const nearby = cleanLocationPart(location.nearbyPlace);
+  let detail = cleanLocationPart(location.locationName);
+
+  detail = detail
+    .replace(/\bMESSAGE SIGN\b/gi, "")
+    .replace(/\bCHANGEABLE MESSAGE SIGN\b/gi, "")
+    .replace(/\bCMS\b/gi, "")
+    .replace(/\bEO\b/gi, "")
+    .replace(/\bWO\b/gi, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (
+    nearby &&
+    detail &&
+    nearby.toLowerCase() === detail.toLowerCase()
+  ) {
+    return nearby;
+  }
+
+  if (detail && nearby) {
+    return detail + " - " + nearby;
+  }
+
+  if (detail) return detail;
+  if (nearby) return nearby;
+
+  return "I-80";
+}
+
+
+// ==========================================
+// DETERMINE SIGN DIRECTION
+// ==========================================
+
+function getDirection(sign) {
+
+  const direction = String(
+    sign?.location?.direction || ""
+  ).toLowerCase().trim();
+
+  if (
+    direction === "east" ||
+    direction.includes("eastbound")
+  ) return "east";
+
+  if (
+    direction === "west" ||
+    direction.includes("westbound")
+  ) return "west";
+
+  return null;
+}
+
+
+// Both directions are ordered independently by SIGN_LABELS above.
+
+
+// ==========================================
+// RENDER ONE MESSAGE BOARD
+// ==========================================
+
+function renderBoard(lines, canvasIndex) {
+
+  const isBlank = !lines || lines.length === 0;
+
+  return `
+    <div class="board-frame ${isBlank ? "blank-frame" : ""}">
+      ${
+        isBlank
+          ? '<div class="blank-board">No Message</div>'
+          : `<canvas class="led-board" data-index="${canvasIndex}"></canvas>`
+      }
+    </div>
+  `;
+}
+
+
+// ==========================================
+// BUILD EVERY SIGN
+// ==========================================
+
+function renderSigns(signs, direction, element) {
+
+  const container = document.getElementById(element);
+
+  // Only display signs explicitly listed in the user's table.
+  // Unlisted I-80 signs are excluded completely.
+  const filtered = signs
+    .filter(sign =>
+      getDirection(sign) === direction &&
+      getSortOrder(sign.location, direction) !== -1
+    )
+    .sort((a, b) =>
+      getSortOrder(a.location, direction) -
+      getSortOrder(b.location, direction)
+    );
+
+  if (!filtered.length) {
+    container.innerHTML =
+      '<div class="error">No signs found in this direction.</div>';
+    return;
+  }
+
+  const groups = new Map();
+
+  filtered.forEach(sign => {
+    const label =
+      cleanName(sign.location, direction);
+
+    if (!groups.has(label)) groups.set(label, []);
+    groups.get(label).push(sign);
+  });
+
+  const html = [];
+  const canvasLines = [];
+
+  groups.forEach((group, label) => {
+    const pages = [];
+
+    group.forEach(sign => {
+      getMessagePages(sign.message || {}).forEach(page => pages.push(page));
+    });
+
+    if (pages.length === 0) {
+      html.push(`
+        <div class="sign">
+          <div class="camera-heading"><div class="location">${escapeHTML(label)}</div></div>
+          ${renderBoard([], -1)}
+        </div>
+      `);
+      return;
+    }
+
+    html.push(`
+      <div class="sign">
+        <div class="camera-heading"><div class="location">${escapeHTML(label)}</div></div>
+        ${pages.map(page => {
+          const index = canvasLines.length;
+          canvasLines.push(page);
+          return renderBoard(page, index);
+        }).join("")}
+      </div>
+    `);
+  });
+
+  container.innerHTML = html.join("");
+
+  container.querySelectorAll(".led-board").forEach(canvas => {
+    const index = Number(canvas.dataset.index);
+    drawLedBoard(canvas, canvasLines[index]);
+  });
+}
+
+
+// ==========================================
+// HTML SAFETY
+// ==========================================
+
+function escapeHTML(value) {
+
+  return String(value ?? "").replace(
+    /[&<>"']/g,
+    char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]
+  );
+}
+
+
+// ==========================================
+// FETCH CALTRANS
+// ==========================================
+
+async function loadSigns() {
+
+  try {
+
+    const response = await fetch(API, {
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("HTTP " + response.status);
+    }
+
+    const json = await response.json();
+
+    if (!Array.isArray(json?.data)) {
+      throw new Error("Unexpected Caltrans data format");
+    }
+
+    const signs = json.data
+      .map(item => item?.cms)
+      .filter(sign => {
+
+        const location = sign?.location;
+        const direction = getDirection(sign);
+
+        return (
+          location &&
+          location.route === "I-80" &&
+          String(location.district) === "3" &&
+          String(sign.inService).toLowerCase() === "true" &&
+          direction !== null &&
+          Number.isFinite(Number(location.longitude)) &&
+          getSortOrder(location, direction) !== -1
+        );
+      });
+
+    renderSigns(signs, "west", "west");
+    renderSigns(signs, "east", "east");
+
+  } catch (error) {
+
+    console.error(error);
+  }
+}
+
+
+// ==========================================
+// INITIAL LOAD AND REFRESH
+// ==========================================
+
+loadSigns();
+
+setInterval(loadSigns, 60000);
+
+</script>
+</body>
+</html>
