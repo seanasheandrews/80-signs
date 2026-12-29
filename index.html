@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>I-80 Message Boards</title>
+<title>Signs</title>
 <link rel="icon" type="image/webp" href="i80-shield.webp">
 
 <style>
@@ -96,6 +96,17 @@ h2 {
   align-items: center;
   justify-content: center;
   min-width: 0;
+  overflow: hidden;
+}
+
+.led-board {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  flex: 0 1 auto;
 }
 
 .board-frame + .board-frame {
