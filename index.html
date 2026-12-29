@@ -91,22 +91,17 @@ h2 {
   background: #080a09;
   border: 4px solid #292b29;
   padding: 8px;
-  aspect-ratio: 2 / 1;
   display: flex;
   align-items: center;
   justify-content: center;
   min-width: 0;
-  overflow: hidden;
 }
 
 .led-board {
   display: block;
   width: 100%;
   height: auto;
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  flex: 0 1 auto;
+  flex: 0 0 auto;
 }
 
 .board-frame + .board-frame {
@@ -117,7 +112,6 @@ h2 {
 
 .blank-frame {
   background: #000;
-  aspect-ratio: auto;
   height: 69px;
   padding: 6px 8px;
 }
