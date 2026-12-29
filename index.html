@@ -4,17 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Signs</title>
-<link rel="icon" type="image/webp" href="i80-shield.webp">
+<link rel="icon" type="image/webp" href="70-shield.webp">
 
 <style>
 * { box-sizing: border-box; }
 
+html {
+  min-height: 100%;
+  background: #000000 !important;
+}
+
 body {
   font-family: Arial, sans-serif;
-  background: #050505;
+  background: #000000 !important;
   color: #ddd;
   margin: 0;
-  padding: 28px 20px 20px;
+  padding: 20px 20px 20px;
 }
 
 .directions {
@@ -32,8 +37,8 @@ body {
 
 .route-header {
   max-width: 1400px;
-  margin: 0 auto 24px;
-  padding: 0 8px;
+  margin: 0 auto 18px;
+  padding: 0;
   text-align: left;
   line-height: 1;
 }
@@ -42,8 +47,8 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #050505;
-  border: 1px solid #666;
+  background: #000000;
+  border: 1px solid #7E7568;
   padding: 8px;
 }
 
@@ -59,7 +64,7 @@ h2 {
   font-size: 17px;
   font-weight: 600;
   color: #ddd;
-  border-bottom: 1px solid #292929;
+  border-bottom: 1px solid #7E7568;
   padding-bottom: 12px;
   margin: 0 0 18px;
 }
@@ -89,7 +94,7 @@ h2 {
 .board-frame {
   width: 100%;
   background: #080a09;
-  border: 4px solid #292b29;
+  border: 4px solid #7E7568;
   padding: 8px;
   display: flex;
   align-items: center;
@@ -139,12 +144,12 @@ h2 {
 
 @media(max-width: 700px) {
   body {
-    padding: 8px 14px 12px;
+    padding: 10px 10px 12px;
   }
 
   .route-header {
-    padding: 14px 8px 0;
-    margin-bottom: 18px;
+    padding: 0;
+    margin-bottom: 8px;
   }
 
   .shield-frame {
@@ -217,12 +222,12 @@ h2 {
 
 <body>
 
-<header class="route-header" aria-label="Interstate 80">
+<header class="route-header" aria-label="Highway 70 message boards">
   <div class="shield-frame">
     <img
       class="interstate-shield"
-      src="i80-shield.webp"
-      alt="Interstate 80 highway shield"
+      src="70-shield.webp"
+      alt="California State Route 70 highway shield"
     >
   </div>
 </header>
@@ -241,8 +246,11 @@ h2 {
 
 <script>
 
-const API =
-  "https://cwwp2.dot.ca.gov/data/d3/cms/cmsStatusD03.json";
+const APIS = [
+  "https://cwwp2.dot.ca.gov/data/d2/cms/cmsStatusD02.json",
+  "https://cwwp2.dot.ca.gov/data/d3/cms/cmsStatusD03.json",
+  "https://cwwp2.dot.ca.gov/data/d4/cms/cmsStatusD04.json"
+];
 
 
 // ==========================================
@@ -491,39 +499,29 @@ function cleanLocationPart(value) {
 
 
 // ==========================================
-// EXACT CALTRANS SIGN NAMES AND DISPLAY LABELS
+// EXACT CAMERA NAMES AND DISPLAY ORDER
+// Only cameras listed below are displayed.
+// Names are matched against Caltrans locationName.
 // ==========================================
 
 const SIGN_LABELS = {
   west: [
-    ["033 - Prosser Village Rd", "Ag Check"],
-    ["004 - Truckee", "Bug Check"],
-    ["013 - Vista Point", "DLI"],
-    ["EMS - VM004 / Kingvale HAR AM1610 - Soda Springs / WB (Skyline VMS)", "Soda Springs"],
-    ["027 - Kingvale", "Kingvale"],
-    ["038 - Cisco Grove", "Cisco Grove"],
-    ["037 - Eagle Lakes Rd", "Eagle Lakes Rd"],
-    ["031 - E.O. Blue Canyon", "Brake Check 1"],
-    ["032 - W.O. Blue Canyon", "Brake Check 2"],
-    ["EMS - VM006 / Gold Run HAR AM1670 - Dutch Flat / WB (Skyline VMS)", "Dutch Flat"],
-    ["029 - Gold Run (WB)", "Gold Run"],
-    ["051 - Rocklin Rd", "Rocklin Rd"],
-    ["014 - Madison Ave (WB)", "Madison Ave"],
-    ["041 - Truxel Rd", "Truxel Rd"]
+    ["36 - US 395 Bug Station N/B Wind Warning", "Border"],
+    ["16 - SR 70 W/B - Hallelujah Sandhouse", "Hallelujah Junction"],
+    ["Spring Garden ICWS WB", "Spring Garden"],
+    ["121 - Cox Ln - JWO", "Cox Ln"],
+    ["063 - W Elkhorn Blvd", "Elkhorn Blvd"],
+    ["058 - Arena Blvd", "Arena Blvd"]
   ],
+
   east: [
-    ["EMS - VM007 / High Winds , Fog- Reed Ave (Skyline VMS)", "Ikea"],
+    ["VM007 / High Winds , Fog- Reed Ave", "Ikea"],
     ["040 - Bryte Bend", "El Camino Ave"],
-    ["017 - Madison Ave (EB)", "Madison Ave"],
-    ["003 - Gilardi Rd", "Penryn"],
-    ["006 - Bell Rd", "Bell Rd"],
-    ["028 - Gold Run (EB)", "Gold Run"],
-    ["165 - Crystal_Springs_PLA80_EB", "Crystal Springs"],
-    ["011 - Rainbow", "Rainbow Rd"],
-    ["EMS - VM005 / Donner Sum HAR AM1610 - Soda Springs / EB (Skyline VMS)", "Soda Springs"],
-    ["048 - Castle Peak Rd", "Donner Summit"],
-    ["EMS - VM003 / Truckee HAR AM1610 - Donner_Pass_Rd_JWO / EB (Daktronics VMS)", "Bug Check 1"],
-    ["034 - Donner Park", "Bug Check 2"]
+    ["057 - Del Paso Rd", "Del Paso Rd"],
+    ["070 - Riego Rd", "Riego Rd"],
+    ["042 - Jct 149/70", "Chico"],
+    ["Spring Garden ICWS EB", "Spring Garden"],
+    ["35 - SR 70 - E/B Hallelujah Sandhouse", "Hallelujah Junction"]
   ]
 };
 
@@ -531,12 +529,29 @@ function getRawName(location) {
   return String(location?.locationName || "").trim().toLowerCase();
 }
 
+function getDirection(sign) {
+  const raw = getRawName(sign?.location);
+
+  // Use the user's camera table as the source of truth.
+  // This also includes northbound/southbound signs in the
+  // Eastbound or Westbound column when they are part of that route.
+  for (const direction of ["west", "east"]) {
+    const match = SIGN_LABELS[direction].some(([source]) =>
+      raw.includes(source.toLowerCase())
+    );
+
+    if (match) return direction;
+  }
+
+  return null;
+}
+
 function getCustomLabel(location, direction) {
   const raw = getRawName(location);
   const mappings = SIGN_LABELS[direction] || [];
 
   const match = mappings.find(([source]) =>
-    raw === source.toLowerCase() || raw.includes(source.toLowerCase())
+    raw.includes(source.toLowerCase())
   );
 
   return match ? match[1] : null;
@@ -547,7 +562,7 @@ function getSortOrder(location, direction) {
   const mappings = SIGN_LABELS[direction] || [];
 
   return mappings.findIndex(([source]) =>
-    raw === source.toLowerCase() || raw.includes(source.toLowerCase())
+    raw.includes(source.toLowerCase())
   );
 }
 
@@ -588,35 +603,8 @@ function cleanName(location, direction) {
   if (detail) return detail;
   if (nearby) return nearby;
 
-  return "I-80";
+  return "Route";
 }
-
-
-// ==========================================
-// DETERMINE SIGN DIRECTION
-// ==========================================
-
-function getDirection(sign) {
-
-  const direction = String(
-    sign?.location?.direction || ""
-  ).toLowerCase().trim();
-
-  if (
-    direction === "east" ||
-    direction.includes("eastbound")
-  ) return "east";
-
-  if (
-    direction === "west" ||
-    direction.includes("westbound")
-  ) return "west";
-
-  return null;
-}
-
-
-// Both directions are ordered independently by SIGN_LABELS above.
 
 
 // ==========================================
@@ -647,8 +635,8 @@ function renderSigns(signs, direction, element) {
 
   const container = document.getElementById(element);
 
-  // Only display signs explicitly listed in the user's table.
-  // Unlisted I-80 signs are excluded completely.
+  // Display only the cameras explicitly listed in the user's table,
+  // in the exact order provided.
   const filtered = signs
     .filter(sign =>
       getDirection(sign) === direction &&
@@ -743,22 +731,27 @@ async function loadSigns() {
 
   try {
 
-    const response = await fetch(API, {
-      cache: "no-store"
-    });
+    // The listed cameras are supplied by Caltrans Districts 2, 3 and 4.
+    const responses = await Promise.all(
+      APIS.map(url => fetch(url, { cache: "no-store" }))
+    );
 
-    if (!response.ok) {
-      throw new Error("HTTP " + response.status);
+    const failed = responses.find(response => !response.ok);
+    if (failed) {
+      throw new Error("HTTP " + failed.status);
     }
 
-    const json = await response.json();
+    const datasets = await Promise.all(
+      responses.map(response => response.json())
+    );
 
-    if (!Array.isArray(json?.data)) {
-      throw new Error("Unexpected Caltrans data format");
-    }
-
-    const signs = json.data
-      .map(item => item?.cms)
+    const signs = datasets
+      .flatMap(json => {
+        if (!Array.isArray(json?.data)) {
+          throw new Error("Unexpected Caltrans data format");
+        }
+        return json.data.map(item => item?.cms);
+      })
       .filter(sign => {
 
         const location = sign?.location;
@@ -766,11 +759,8 @@ async function loadSigns() {
 
         return (
           location &&
-          location.route === "I-80" &&
-          String(location.district) === "3" &&
           String(sign.inService).toLowerCase() === "true" &&
           direction !== null &&
-          Number.isFinite(Number(location.longitude)) &&
           getSortOrder(location, direction) !== -1
         );
       });
