@@ -91,6 +91,17 @@ h2 {
   min-width: 0;
 }
 
+/* SIGN TITLES ARE DISPLAY TEXT ONLY, NEVER LINKS */
+.location,
+.camera-heading,
+.camera-heading * {
+  text-decoration: none !important;
+  border-bottom: none !important;
+  cursor: default !important;
+  -webkit-tap-highlight-color: transparent;
+  pointer-events: none;
+}
+
 .board-frame {
   width: 100%;
   background: #080a09;
